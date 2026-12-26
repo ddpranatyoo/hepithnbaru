@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Kecil Buat Kamu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: linear-gradient(160deg, #1b3b2b 0%, #244a37 45%, #162e22 100%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #2b2118;
+    }
+
+    /* Lampu Kerlip Natal */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 4px;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ffd166; box-shadow: 0 0 10px #ffd166; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ef476f; box-shadow: 0 0 10px #ef476f; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #06d6a0; box-shadow: 0 0 10px #06d6a0; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #fff3b0; box-shadow: 0 0 10px #fff3b0; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Canvas Salju & Konfeti */
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 5; }
+
+    /* Tombol Kontrol Musik */
+    .music-toggle {
+      position: fixed;
+      top: 18px;
+      right: 14px;
+      z-index: 10;
+      background: rgba(255, 250, 242, 0.92);
+      color: #1b3b2b;
+      border: 1.5px solid #d4a373;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      backdrop-filter: blur(6px);
+      min-height: 38px;
+      touch-action: manipulation;
+    }
+
+    /* Wrapper Utama */
+    .app-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 64px 16px 32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Kartu Utama */
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #fffaf2;
+      border-radius: 24px;
+      padding: 30px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      border: 2px solid #f0e2c8;
+      text-align: center;
+      display: none;
+      animation: fadeUp 0.45s ease;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f4e4c1;
+      color: #8b2635;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 5vw, 1.65rem);
+      color: #1b3b2b;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    p {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #4a3f35;
+      margin-bottom: 20px;
+      white-space: pre-line;
+    }
+
+    .answer-box {
+      background: #fdf0d5;
+      border: 1.5px dashed #c1121f;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 16px 0 20px;
+      color: #780000;
+      font-weight: 600;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .answer-box.show {
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: #9b2226;
+      color: #fffaf2;
+      box-shadow: 0 6px 16px rgba(155, 34, 38, 0.28);
+    }
+
+    .btn-secondary {
+      background: #2d6a4f;
+      color: #fffaf2;
+      box-shadow: 0 6px 16px rgba(45, 106, 79, 0.25);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn-wa {
+      flex: 1;
+      background: #25D366;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-ig {
+      flex: 1;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(220, 39, 67, 0.28);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #6c584c;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 14px;
+      min-height: 40px;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lampu Kerlip Natal -->
+  <div class="fairy-lights">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <!-- Canvas Salju & Konfeti -->
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Kontrol Musik -->
+  <button id="musicBtn" class="music-toggle" onclick="toggleMusic()">
+    🔇 Musik: Mati
+  </button>
+
+  <main class="app-wrapper">
+    <!-- Step 0: Intro -->
+    <section id="step-0" class="card active">
+      <div class="badge">🎄 EDISI AKHIR TAHUN ✨</div>
+      <h1>helloooooo akhirnya dibuka jugakk yh</h1>
+      <p>tw gak capek tw bikin web gini (ai nya bkn aku mwehhehe)
+kamu apakabar kenapa kok.. gwe dikacangin woe sedi laaaa..</p>
+      <button class="btn btn-primary" onclick="startJourney()">
+        lanjut &amp; puter musik nya bro rehan na raisa
+      </button>
+    </section>
+
+    <!-- Step 1: 1 dari 3 -->
+    <section id="step-1" class="card">
+      <div class="badge">1 dari 3</div>
+      <h1>hewan hewan apa hayooo....</h1>
+      <button id="reveal-1" class="btn btn-secondary" onclick="showAnswer(1)">
+        apa tuh??
+      </button>
+      <div id="answer-1" class="answer-box">
+        monyetttt soalnya kaya kamu hahahahhayyy lucu bgt dah kamu
+      </div>
+      <button id="next-1" class="btn btn-primary" style="display:none;" onclick="goToStep(2)">
+        lanjut ah ngeselin
+      </button>
+    </section>
+
+    <!-- Step 2: 2 dari 3 -->
+    <section id="step-2" class="card">
+      <div class="badge">2 dari 3</div>
+      <h1>kamu tau gak bedanya kamu sama WiFi?</h1>
+      <button id="reveal-2" class="btn btn-secondary" onclick="showAnswer(2)">
+        enggak, apaan?
+      </button>
+      <div id="answer-2" class="answer-box">
+        kalo WiFi nyambung otomatis pas deket... kalo kamu bikin kangen otomatis meski jauh.
+      </div>
+      <button id="next-2" class="btn btn-primary" style="display:none;" onclick="goToStep(3)">
+        lanjut lagi deh
+      </button>
+    </section>
+
+    <!-- Step 3: 3 dari 3 -->
+    <section id="step-3" class="card">
+      <div class="badge">3 dari 3</div>
+      <h1>kamu tw gk persamaan km sama sinyal ngelegg?</h1>
+      <button id="reveal-3" class="btn btn-secondary" onclick="showAnswer(3)">
+        apaan tuh?
+      </button>
+      <div id="answer-3" class="answer-box">
+        sama sama ngeselinn aowkwowkkak
+      </div>
+      <button id="next-3" class="btn btn-primary" style="display:none;" onclick="goToStep(4)">
+        lanjut ke terakhir
+      </button>
+    </section>
+
+    <!-- Step 4: Penutup -->
+    <section id="step-4" class="card">
+      <div class="badge">🎄 MERRY CHRISTMAS ✨</div>
+      <h1>merry christmas i miss you... :)</h1>
+      <p>kmna si rehan nih aku mo ngajak main tp orangnya gada,, ayo emel lama gak mabar bareng brsama
+minimal jawab kek wa aku, kasi react apa stiker gituu...</p>
+      <div class="btn-group">
+        <a class="btn btn-wa" href="https://wa.me/6281370234858" target="_blank" rel="noopener noreferrer">
+          bales wasap
+        </a>
+        <a class="btn btn-ig" href="https://instagram.com/deprstyoo" target="_blank" rel="noopener noreferrer">
+          moh
+        </a>
+      </div>
+      <button class="btn btn-ghost" onclick="restart()">
+        ulangi dari awal
+      </button>
+    </section>
+  </main>
+
+  <script>
+    // --- Navigasi Kartu ---
+    function goToStep(stepNumber) {
+      document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+      const target = document.getElementById('step-' + stepNumber);
+      if (target) target.classList.add('active');
+      if (stepNumber === 4) {
+        launchConfetti();
+      }
+    }
+
+    function startJourney() {
+      startMusic();
+      goToStep(1);
+    }
+
+    function showAnswer(num) {
+      document.getElementById('reveal-' + num).style.display = 'none';
+      document.getElementById('answer-' + num).classList.add('show');
+      document.getElementById('next-' + num).style.display = 'inline-flex';
+    }
+
+    function restart() {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('reveal-' + i).style.display = 'inline-flex';
+        document.getElementById('answer-' + i).classList.remove('show');
+        document.getElementById('next-' + i).style.display = 'none';
+      }
+      goToStep(0);
+    }
+
+    // --- Music Box Web Audio API: We Wish You a Merry Christmas ---
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyTimer = null;
+
+    const melody = [
+      [261.63, 0.38], [349.23, 0.38], [349.23, 0.19], [392.00, 0.19], [349.23, 0.19], [329.63, 0.19],
+      [293.66, 0.38], [293.66, 0.38], [293.66, 0.38],
+      [392.00, 0.38], [392.00, 0.19], [440.00, 0.19], [392.00, 0.19], [349.23, 0.19],
+      [329.63, 0.38], [261.63, 0.38], [261.63, 0.38],
+      [440.00, 0.38], [440.00, 0.19], [466.16, 0.19], [440.00, 0.19], [392.00, 0.19],
+      [349.23, 0.38], [293.66, 0.38], [261.63, 0.19], [261.63, 0.19],
+      [293.66, 0.38], [392.00, 0.38], [329.63, 0.38],
+      [349.23, 0.76], [0, 0.3]
+    ];
+
+    function playNote(freq, duration) {
+      if (!audioCtx || freq === 0) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.11, audioCtx.currentTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration + 0.4);
+    }
+
+    function playLoop(index = 0) {
+      if (!isPlaying) return;
+      const [freq, dur] = melody[index];
+      playNote(freq, dur);
+      melodyTimer = setTimeout(() => {
+        playLoop((index + 1) % melody.length);
+      }, dur * 1000);
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!isPlaying) {
+        isPlaying = true;
+        document.getElementById('musicBtn').textContent = '🎵 Musik: Nyala';
+        playLoop(0);
+      }
+    }
+
+    function stopMusic() {
+      isPlaying = false;
+      clearTimeout(melodyTimer);
+      document.getElementById('musicBtn').textContent = '🔇 Musik: Mati';
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    }
+
+    // --- Animasi Salju ---
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function createSnow() {
+      snowflakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.8 + 1.2,
+        speed: Math.random() * 0.9 + 0.4,
+        drift: Math.random() * 0.6 - 0.3
+      }));
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      snowflakes.forEach(s => {
+        snowCtx.beginPath();
+        snowCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        snowCtx.fill();
+        s.y += s.speed;
+        s.x += s.drift;
+        if (s.y > snowCanvas.height) {
+          s.y = -5;
+          s.x = Math.random() * snowCanvas.width;
+        }
+      });
+      requestAnimationFrame(animateSnow);
+    }
+
+    // --- Animasi Konfeti ---
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRunning = false;
+
+    function launchConfetti() {
+      const colors = ['#ffd166', '#e63946', '#2a9d8f', '#fffaf2', '#f4a261'];
+      confettiPieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height * 0.5,
+        w: Math.random() * 8 + 4,
+        h: Math.random() * 6 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2,
+        vx: Math.random() * 2 - 1,
+        angle: Math.random() * 360
+      }));
+      if (!confettiRunning) {
+        confettiRunning = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.angle * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+        p.y += p.vy;
+        p.x += p.vx;
+        p.angle += 3;
+      });
+      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 20);
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+      }
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    createSnow();
+    animateSnow();
+  </script>
+</body>
+</html>
